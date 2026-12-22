@@ -1,0 +1,21 @@
+# Local Postgres 17 with the pgvector extension (needed from Jan 6 for embeddings).
+# Start: docker compose up -d     Stop: docker compose down     Wipe data: docker compose down -v
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: skillscope
+      POSTGRES_USER: skillscope
+      POSTGRES_PASSWORD: skillscope
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skillscope -d skillscope"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

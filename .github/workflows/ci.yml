@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: skillscope
+          POSTGRES_USER: skillscope
+          POSTGRES_PASSWORD: skillscope
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U skillscope -d skillscope"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://skillscope:skillscope@localhost:5432/skillscope
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # Tests build their own schema from the migrations. GitHub sets CI=true, so if
+      # Postgres were unreachable the database tests would fail here instead of skipping.
+      - run: uv run pytest

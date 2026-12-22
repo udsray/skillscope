@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Node (web/, later)
+node_modules/
+dist/
+
+# Data downloaded by the seed script
+data/listings.json
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Editors and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
