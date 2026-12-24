@@ -1,5 +1,6 @@
 """Read endpoints for job postings."""
 
+from datetime import UTC, date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
@@ -13,7 +14,12 @@ router = APIRouter(prefix="/api/postings", tags=["postings"])
 
 
 def posting_filters(
-    *, q: str | None = None, category: str | None = None, active_only: bool = False
+    *,
+    q: str | None = None,
+    category: str | None = None,
+    active_only: bool = False,
+    posted_since: date | None = None,
+    location: str | None = None,
 ) -> list[ColumnElement[bool]]:
     """WHERE conditions for a posting search. Each argument left empty adds no condition.
 
@@ -32,6 +38,11 @@ def posting_filters(
         conditions.append(Posting.category == category)
     if active_only:
         conditions.append(Posting.active.is_(True))
+    if posted_since:
+        posted_since_dt = datetime.combine(posted_since, datetime.min.time(), tzinfo=UTC)
+        conditions.append(Posting.posted_at >= posted_since_dt)
+    if location:
+        conditions.append(Posting.locations.icontains(location, autoescape=True))
     return conditions
 
 
@@ -43,10 +54,28 @@ def search_postings(
     ] = None,
     category: Annotated[str | None, Query(description="Exact category, e.g. Software")] = None,
     active_only: Annotated[bool, Query(description="Only postings still open")] = False,
+    posted_since: Annotated[
+        date | None,
+        Query(description="Posted on or after this date (UTC), e.g. 2026-12-01"),
+    ] = None,
+    location: Annotated[
+        str | None,
+        Query(
+            max_length=100,
+            description="Case-insensitive text match on locations, e.g. Seattle. Matches the text "
+            "as stored: use NYC rather than New York, and WA also matches Milwaukee",
+        ),
+    ] = None,
     page: Annotated[int, Query(ge=0, description="Page number, from 0")] = 0,
     size: Annotated[int, Query(ge=1, le=100, description="Items per page")] = 20,
 ) -> Page[PostingOut]:
-    conditions = posting_filters(q=q, category=category, active_only=active_only)
+    conditions = posting_filters(
+        q=q,
+        category=category,
+        active_only=active_only,
+        posted_since=posted_since,
+        location=location,
+    )
     total = session.scalar(select(func.count()).select_from(Posting).where(*conditions)) or 0
     rows = session.scalars(
         select(Posting)
