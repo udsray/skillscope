@@ -1,6 +1,6 @@
 """Read endpoints for job postings."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
@@ -39,7 +39,7 @@ def posting_filters(
     if active_only:
         conditions.append(Posting.active.is_(True))
     if posted_since:
-        posted_since_dt = datetime.combine(posted_since, datetime.min.time(), tzinfo=timezone.utc)
+        posted_since_dt = datetime.combine(posted_since, datetime.min.time(), tzinfo=UTC)
         conditions.append(Posting.posted_at >= posted_since_dt)
     if location:
         conditions.append(Posting.locations.icontains(location, autoescape=True))
