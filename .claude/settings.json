@@ -24,7 +24,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect_files.py"
+            "command": "uv run --no-project python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect_files.py"
           }
         ]
       }
