@@ -50,7 +50,7 @@ tests on every push and pull request (`.github/workflows/ci.yml`).
 
 | Method and path | What it does |
 | --- | --- |
-| `GET /api/postings` | Search, newest first. Params: `q`, `category`, `active_only`, `page`, `size` (max 100) |
+| `GET /api/postings` | Search, newest first. Params: `q`, `category`, `active_only`, `posted_since` (UTC date), `location`, `page`, `size` (max 100) |
 | `GET /api/postings/{id}` | One posting, 404 if missing |
 | `GET /health` | Health check, including the database |
 
